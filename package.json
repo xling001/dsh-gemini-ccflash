@@ -1,0 +1,39 @@
+{
+  "name": "dsh-gemini-ccflash",
+  "version": "1.0.0",
+  "description": "Three zero-code base agent presets (Standard, PTC, Minimal) for DeepSeek Harness — pure declarative configuration, no tool shadowing, full kernel compatibility.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-preset",
+    "deepseek-harness",
+    "agent-preset",
+    "ptc"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/xling001/dsh-gemini-ccflash#readme",
+  "bugs": {
+    "url": "https://github.com/xling001/dsh-gemini-ccflash/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xling001/dsh-gemini-ccflash.git"
+  },
+  "type": "module",
+  "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "dist/",
+    "presets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

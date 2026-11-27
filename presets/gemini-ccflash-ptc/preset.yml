@@ -1,0 +1,3 @@
+name: "CC-Flash · PTC"
+description: "PTC 并行工程底板：在 CC-Flash 标准底板基础上接入 run_code，一步一程序、Promise.all 并行批处理，含 Plan Mode 600s 超时保护与内核默认自适应压缩。"
+order: 4.75
