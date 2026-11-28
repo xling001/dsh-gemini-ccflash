@@ -1,5 +1,13 @@
 # dsh-gemini-ccflash
 
+[![Release](https://img.shields.io/github/v/release/xling001/dsh-gemini-ccflash?style=flat-square&color=2563eb)](https://github.com/xling001/dsh-gemini-ccflash/releases)
+[![License: MIT](https://img.shields.io/github/license/xling001/dsh-gemini-ccflash?style=flat-square&color=16a34a)](./LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-5b6cf9?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+![Zero-JS](https://img.shields.io/badge/Runtime-Zero%20JS%20%7C%20Pure%20Config-0ea5e9?style=flat-square)
+[![GitHub Stars](https://img.shields.io/github/stars/xling001/dsh-gemini-ccflash?style=flat-square&color=eab308)](https://github.com/xling001/dsh-gemini-ccflash/stargazers)
+
+**简体中文** | [English](./README.en.md)
+
 一套为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的**零代码三底板智能体预设**（标准 / PTC / 轻量），面向 1M / 128k 上下文 Flash 级与旗舰通用模型调校。
 
 核心定位是做一层**轻薄的校准层（Calibration Layer）**——凡是 DSH 内核默认与模型自身已经做好的，全部放手交还；预设只聚焦**工具面裁剪、沟通气质与审美底线、平台暗坑防护、以及不可逆操作红线**。
@@ -119,7 +127,8 @@ dsh-gemini-ccflash/
 │   ├─ gemini-ccflash/                  # 标准底板明文源码
 │   ├─ gemini-ccflash-ptc/              # PTC 底板明文源码
 │   └─ gemini-ccflash-minimal/          # 轻量底板明文源码
-├─ README.md
+├─ README.md                            # 中文文档
+├─ README.en.md                         # English documentation
 └─ LICENSE
 ```
 

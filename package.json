@@ -29,6 +29,7 @@
     "dist/",
     "presets/",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
   "dsh": {
