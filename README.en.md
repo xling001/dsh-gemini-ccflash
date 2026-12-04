@@ -24,11 +24,11 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 8,421 chars | Everyday software engineering, multi-step development, DSH Creative Mode (includes `cordis` introspection & `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 9,547 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,450 chars | Everyday software engineering, multi-step development, DSH Creative Mode (includes `cordis` introspection & `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,568 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,666 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.1` wording polish: added depth-matching and single-turn clarification for ambiguous high-cost tasks; shifted aesthetic/communication/writing guidance to positive framing while retaining concise cliché guardrails; reinforced native-language thinking; added a one-line `Promise.all` inline example in PTC (zero architectural changes).
+> `v1.0.2` restrained slimming & clarity pass: trimmed ~10–12% redundant phrasing in Standard / PTC (dropped redundant CTF compliance boilerplate, tightened long enumerations, relaxed `3+ / >5 / >20k` soft gates while keeping the `>30s` background-job threshold) and added a brief pre-delivery polish cue in craft judgment (zero architectural changes).
 
 > These three presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -67,7 +67,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.1`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.2`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 

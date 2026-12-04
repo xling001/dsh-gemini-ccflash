@@ -1,6 +1,6 @@
 {
   "name": "dsh-gemini-ccflash",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Three zero-code base agent presets (Standard, PTC, Minimal) for DeepSeek Harness — pure declarative configuration, no tool shadowing, full kernel compatibility.",
   "keywords": [
     "dsh",

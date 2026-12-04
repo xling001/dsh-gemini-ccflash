@@ -24,11 +24,11 @@
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 8,421 字符 | 日常软件工程、多步开发、DSH 创造模式（含 `cordis` 内省与 `dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 9,547 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,450 字符 | 日常软件工程、多步开发、DSH 创造模式（含 `cordis` 内省与 `dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,568 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,666 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
 
-> `v1.0.1` 措辞精修：新增问题深度分档与“模糊且高成本先单轮简短对齐”出口；审美/沟通/写作转为正向引导并保留关键短锚点；强化母语地道思考表述；PTC 底板补入一行 `Promise.all` 内联示意（零架构变动）。
+> `v1.0.2` 轻度瘦身与留白精修：精简标准 / PTC 底板约 10–12% 冗余表述（移除模型原生已覆盖的 CTF 合规条款、收束冗长枚举并放宽 `3+ / >5 / >20k` 软门槛，保留 `>30s` 后台任务刻度），并在审美与工艺条加入交付前打磨粗糙细节的轻提示（工具面与架构零变动）。
 
 > 三套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -67,7 +67,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.1`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.2`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 
