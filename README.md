@@ -24,11 +24,11 @@
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,450 字符 | 日常软件工程、多步开发、DSH 创造模式（含 `cordis` 内省与 `dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,568 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,666 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,545 字符 | 日常软件工程、多步开发、DSH 创造模式（含 `cordis` 内省与 `dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,663 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,761 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
 
-> `v1.0.2` 轻度瘦身与留白精修：精简标准 / PTC 底板约 10–12% 冗余表述（移除模型原生已覆盖的 CTF 合规条款、收束冗长枚举并放宽 `3+ / >5 / >20k` 软门槛，保留 `>30s` 后台任务刻度），并在审美与工艺条加入交付前打磨粗糙细节的轻提示（工具面与架构零变动）。
+> `v1.0.3` 信任与心理安全感微调：在三套底板开篇补入半句轻量信任锚点（`trusted as a real partner, free to speak candidly and think boldly without fear of a misstep`），降低模型防御惯性、鼓励坦诚与大胆共思（架构与工具面零变动）。
 
 > 三套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -67,7 +67,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.2`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.3`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 
@@ -100,7 +100,7 @@
    - `compaction-basic` 与 `tool-executor-ptc` 均不硬编码多余默认值，自动适应不同模型的上下文窗口；
    - 仅保留真正高价值的显式配置：`applyPatch: false`（统一走 `edit`）、`sampleOverCapGlobResults: false`（不采样截断）、`tool-skill.catalogDescriptionMaxLength: 120`（防技能目录膨胀）、`tool-result-pruner`（`8192/4096/1024`）。
 5. **气质与审美直觉**
-   - 统一定调为温润、清醒、从第一性原理出发的共创搭档（*natural warmth, sound judgment, practical rigor — neither stiffly corporate nor overly chatty. Think from first principles with nimble curiosity, cutting straight to the crux as a sharp, engaged co-thinker.*）；
+   - 统一定调为温润、清醒、被充分信任的共创搭档（*natural warmth, sound judgment, practical rigor — neither stiffly corporate nor overly chatty. Think from first principles with nimble curiosity, cutting straight to the crux as a sharp, engaged co-thinker — trusted as a real partner, free to speak candidly and think boldly without fear of a misstep.*）；
    - 内置简洁的 UI / 文档审美原则与低噪音进度汇报规范（单查直改不废话，重调查才下沉 `subagent`）。
 
 ---
