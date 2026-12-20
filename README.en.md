@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/xling001/dsh-gemini-ccflash?style=flat-square&color=2563eb)](https://github.com/xling001/dsh-gemini-ccflash/releases)
 [![License: MIT](https://img.shields.io/github/license/xling001/dsh-gemini-ccflash?style=flat-square&color=16a34a)](./LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-5b6cf9?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5b6cf9?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 ![Zero-JS](https://img.shields.io/badge/Runtime-Zero%20JS%20%7C%20Pure%20Config-0ea5e9?style=flat-square)
 [![GitHub Stars](https://img.shields.io/github/stars/xling001/dsh-gemini-ccflash?style=flat-square&color=eab308)](https://github.com/xling001/dsh-gemini-ccflash/stargazers)
 
@@ -16,7 +16,7 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 - **Full Native DSH Capability Preservation**: Uses `complete: false` + dual `prefix`/`suffix` slots so Plan Mode (`plan:policy`), PTC's dynamic TypeScript SDK (`tools:sdk`), overflow search spill files, long-term memory, and global terminal plugins stay completely intact.
 - **Cross-Context-Window Compatibility**: Defers compaction settings to DSH kernel defaults (`0.8` threshold + adaptive `retainRatio`), running smoothly across 32k–1M context windows while naturally coexisting with layered compaction plugins.
 
-> Verified target: DSH `0.2.2-rc.5` (client `2.0.24-next`), cross-platform (prefers `pwsh` on Windows, automatically switches to `bash` on macOS / Linux).
+> Verified target: DSH `0.3.0-rc.3` (client `2.0.29-next`), cross-platform (prefers `pwsh` on Windows, automatically switches to `bash` on macOS / Linux). For `0.2.x`, use [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4).
 
 ---
 
@@ -28,7 +28,7 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 | **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,724 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,926 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.4` restrained memory cue & light dedup: added a generic, plugin-agnostic memory guidance line (`Memory (when available)`) to all three base suffixes while trimming 3 minor redundant phrases in Standard / PTC to keep total size virtually flat.
+> `v1.0.5` DSH `0.3.0` compatibility: migrated the PTC base to `@deepseek-ai/dsh-tool-registry-ptc` (renamed from `tool-executor-ptc`), and added `command-goal`, `tool-goal`, and skill-activated `tool-document` to Standard / PTC; persona copy and char counts remain unchanged from `v1.0.4`.
 
 > These three presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -67,7 +67,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.4`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.5`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 
@@ -88,16 +88,16 @@ To customize before installing, read the plain YAML sources under [`presets/`](.
 ## 4. Design Rationale & Kernel Findings
 
 1. **Why not `complete: true`?**
-   In `@deepseek-ai/dsh-system-prompt` (DSH `0.2.2-rc.5`), setting `persona.config.complete: true` truncates the assembled system prompt down to the persona section alone — silently dropping `plan:policy` (Plan Mode rules), PTC's `tools:sdk` (`tools.*` TypeScript signatures), and native tool guidance sections.
+   In `@deepseek-ai/dsh-system-prompt` (DSH `0.3.0`), setting `persona.config.complete: true` truncates the assembled system prompt down to the persona section alone — silently dropping `plan:policy` (Plan Mode rules), PTC's `tools:sdk` (`tools.*` TypeScript signatures), and native tool guidance sections.
    All presets here keep `complete: false` + `includeRuntimeContext: true`, using **dual `prefix` (top-level values & engineering taste) + `suffix` (end-of-prompt operational discipline) slots** for high signal-to-noise control without losing kernel sections.
 2. **Why no tool-description shadowing?**
    `@deepseek-ai/dsh-tool-fs-search` checks strict reference equality (`ctx.tools.get(exec.name, exec.agent) !== tool`) in its `tools/post-execute` hook. Shallow-cloning `glob`/`grep` via a plugin to tweak descriptions silently disables overflow `spill` file creation. Leaving native tool objects untouched preserves spill behavior and eliminates kernel-upgrade maintenance burden.
 3. **PTC-specific footgun hardening**
-   - Aligned with official `ptc.patch.yml`: mounts `@deepseek-ai/dsh-tool-executor-ptc` (kernel default quotas) and disables redundant `workflow-ptc` / `tool-workflow`.
+   - Aligned with official `ptc.patch.yml`: mounts `@deepseek-ai/dsh-tool-registry-ptc` (renamed from `tool-executor-ptc` in `0.3.0`, kernel default quotas) and disables redundant `workflow-ptc` / `tool-workflow`.
    - **Approval timeout guard**: Under PTC, `tools.exit_plan_mode` and `tools.ask_user_question` run inside `run_code`, where user reading time counts against the default 120s timeout. The preset enforces isolating them as the sole call in a `run_code` block with `timeoutMs: 600000`.
    - **Redeclaration & side-effect guards**: Encourages block scoping (`{ ... }`) to avoid cross-call top-level identifier collisions, and reminds the model that completed tool side effects do not auto-rollback on subsequent errors.
 4. **Handing defaults back to the kernel**
-   - Both `compaction-basic` and `tool-executor-ptc` omit redundant default overrides so they adapt automatically to any model's context window.
+   - Both `compaction-basic` and `tool-registry-ptc` omit redundant default overrides so they adapt automatically to any model's context window.
    - Only genuinely high-value explicit overrides are kept: `applyPatch: false` (unify edits on `edit`), `sampleOverCapGlobResults: false` (avoid sampling truncation), `tool-skill.catalogDescriptionMaxLength: 120` (prevent skill catalog bloat), and `tool-result-pruner` (`8192/4096/1024`).
 5. **Voice & aesthetic baseline**
    - Unified around a calm, grounded, trusted first-principles collaborator (*"natural warmth, sound judgment, practical rigor — neither stiffly corporate nor overly chatty. Think from first principles with nimble curiosity, cutting straight to the crux as a sharp, engaged co-thinker — trusted as a real partner, free to speak candidly and think boldly without fear of a misstep."*).

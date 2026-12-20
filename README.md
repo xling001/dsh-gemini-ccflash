@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/xling001/dsh-gemini-ccflash?style=flat-square&color=2563eb)](https://github.com/xling001/dsh-gemini-ccflash/releases)
 [![License: MIT](https://img.shields.io/github/license/xling001/dsh-gemini-ccflash?style=flat-square&color=16a34a)](./LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-5b6cf9?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5b6cf9?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 ![Zero-JS](https://img.shields.io/badge/Runtime-Zero%20JS%20%7C%20Pure%20Config-0ea5e9?style=flat-square)
 [![GitHub Stars](https://img.shields.io/github/stars/xling001/dsh-gemini-ccflash?style=flat-square&color=eab308)](https://github.com/xling001/dsh-gemini-ccflash/stargazers)
 
@@ -16,7 +16,7 @@
 - **完整保留 DSH 原生能力**：`complete: false` + `prefix`/`suffix` 双槽位，完整保住 Plan Mode（`plan:policy`）、PTC 动态 TypeScript SDK（`tools:sdk`）、超量检索 spill 落盘、长期记忆与全局终端插件
 - **跨模型窗口兼容**：压缩参数交还内核默认（`0.8` 阈值 + 自适应 `retainRatio`），32k–1M 上下文窗口均可平稳运行，同时天然错峰兼容分层压缩类插件
 
-> 目标验证环境：DSH `0.2.2-rc.5`（客户端 `2.0.24-next`），跨平台（Windows 优先适配 `pwsh`，macOS / Linux 自动切换 `bash`）。
+> 目标验证环境：DSH `0.3.0-rc.3`（客户端 `2.0.29-next`），跨平台（Windows 优先适配 `pwsh`，macOS / Linux 自动切换 `bash`）。`0.2.x` 用户请使用 [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4)。
 
 ---
 
@@ -28,7 +28,7 @@
 | **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,724 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,926 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
 
-> `v1.0.4` 克制记忆引导与轻度去冗：在三套底板 `suffix` 补入通用的克制记忆工具提示（`Memory (when available)`，兼容任意记忆插件、零插件耦合），同时清掉标准 / PTC 三处轻度冗余表述，保持总字数几乎零膨胀。
+> `v1.0.5` DSH `0.3.0` 适配：将 PTC 底板迁移至 `@deepseek-ai/dsh-tool-registry-ptc`（由 `tool-executor-ptc` 更名），并为标准 / PTC 底板补齐 `command-goal`、`tool-goal` 与按需激活的 `tool-document`；Persona 正文与字符数保持 `v1.0.4` 不变。
 
 > 三套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -67,7 +67,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.4`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.5`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 
@@ -88,16 +88,16 @@
 ## 四、设计要点与实证取舍
 
 1. **为什么不用 `complete: true`？**
-   在 DSH `0.2.2-rc.5` 的 `@deepseek-ai/dsh-system-prompt` 中，`persona.config.complete: true` 会将最终系统提示词截断为仅剩 persona 一段，导致 `plan:policy`（Plan Mode 规则）、PTC 的 `tools:sdk`（`tools.*` TypeScript 签名表）与原生工具提示段全部丢失。
+   在 DSH `0.3.0` 的 `@deepseek-ai/dsh-system-prompt` 中，`persona.config.complete: true` 会将最终系统提示词截断为仅剩 persona 一段，导致 `plan:policy`（Plan Mode 规则）、PTC 的 `tools:sdk`（`tools.*` TypeScript 签名表）与原生工具提示段全部丢失。
    本仓库全系保持 `complete: false` + `includeRuntimeContext: true`，通过 **`prefix`（顶层价值观与工程品味）+ `suffix`（文末实操纪律）双槽位**，在保留全部内核提示段的前提下实现高信噪比控制。
 2. **为什么不做工具描述 Shadow？**
    `@deepseek-ai/dsh-tool-fs-search` 在 `tools/post-execute` 钩子中检查 `ctx.tools.get(exec.name, exec.agent) !== tool`（严格引用相等）。若通过插件浅拷贝 shadow 修改 `glob`/`grep` 描述，会静默跳过超量结果的 `spill` 落盘。保持原生工具对象不动，既能完整保留 spill 机制，也彻底消除内核升级维护成本。
 3. **PTC 版针对真实暗坑的专项加固**
-   - 对齐官方 `ptc.patch.yml`：挂载 `@deepseek-ai/dsh-tool-executor-ptc`（沿用内核默认配额），关闭无意义的 `workflow-ptc` 与 `tool-workflow`；
+   - 对齐官方 `ptc.patch.yml`：挂载 `@deepseek-ai/dsh-tool-registry-ptc`（`0.3.0` 起由 `tool-executor-ptc` 更名，沿用内核默认配额），关闭无意义的 `workflow-ptc` 与 `tool-workflow`；
    - **审批超时防护**：PTC 下 `tools.exit_plan_mode` 与 `tools.ask_user_question` 跑在 `run_code` 内，用户阅读时间会计入默认 120s 超时，因此明确要求单独成程序并传入 `timeoutMs: 600000`；
    - **防重声明与副作用提醒**：提醒使用块级作用域 `{ ... }` 避免跨调用顶层标识符冲突，并明确已完成的工具副作用不会随后续异常自动回滚。
 4. **把默认参数交还给内核**
-   - `compaction-basic` 与 `tool-executor-ptc` 均不硬编码多余默认值，自动适应不同模型的上下文窗口；
+   - `compaction-basic` 与 `tool-registry-ptc` 均不硬编码多余默认值，自动适应不同模型的上下文窗口；
    - 仅保留真正高价值的显式配置：`applyPatch: false`（统一走 `edit`）、`sampleOverCapGlobResults: false`（不采样截断）、`tool-skill.catalogDescriptionMaxLength: 120`（防技能目录膨胀）、`tool-result-pruner`（`8192/4096/1024`）。
 5. **气质与审美直觉**
    - 统一定调为温润、清醒、被充分信任的共创搭档（*natural warmth, sound judgment, practical rigor — neither stiffly corporate nor overly chatty. Think from first principles with nimble curiosity, cutting straight to the crux as a sharp, engaged co-thinker — trusted as a real partner, free to speak candidly and think boldly without fear of a misstep.*）；

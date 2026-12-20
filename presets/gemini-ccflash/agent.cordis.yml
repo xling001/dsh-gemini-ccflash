@@ -1,4 +1,4 @@
-# CC-Flash（标准底板）—— 免插件纯预设（对齐 DSH 0.2.2-rc.5 官方标准模式 + 创造模式）
+# CC-Flash（标准底板）—— 免插件纯预设（对齐 DSH 0.3.0-rc.3 官方标准模式 + 创造模式）
 #
 # 设计说明：
 #   1. persona 保持 complete: false（默认）+ includeRuntimeContext: true，采用 prefix + suffix 双槽位：
@@ -119,6 +119,13 @@
   config:
     catalogDescriptionMaxLength: 120
 
+# ── 目标模式（同会话长任务 /goal 指令与模型侧工具，对齐 0.3.0 官方预设）──────
+- id: command-goal
+  name: '@deepseek-ai/dsh-command-goal'
+
+- id: tool-goal
+  name: '@deepseek-ai/dsh-tool-goal'
+
 # ── 计划模式（结构化规划 + 超时防误判）────────────────────────────────────────
 - id: planning
   name: cordis:group
@@ -209,6 +216,10 @@
 
 - id: present
   name: '@deepseek-ai/dsh-tool-present'
+
+# ── 文档工具（Office 技能加载后按需激活渲染/转换/重算，平时零常驻开销）────────
+- id: tool-document
+  name: '@deepseek-ai/dsh-tool-document'
 
 # ── 插件管理（创造模式可用；插件市场保持关闭）────────────────────────────────
 - id: tool-plugin-manager

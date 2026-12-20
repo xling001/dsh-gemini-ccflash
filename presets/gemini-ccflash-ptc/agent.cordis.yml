@@ -1,7 +1,7 @@
 # CC-Flash-PTC（并行底板）—— 免插件纯预设（基于 CC-Flash 标准底板 + 对齐官方 ptc.patch.yml）
 #
 # 与标准底板（gemini-ccflash）的精确差异：
-#   1. 挂载 @deepseek-ai/dsh-tool-executor-ptc（沿用内核默认配额，对齐官方 ptc.patch.yml），
+#   1. 挂载 @deepseek-ai/dsh-tool-registry-ptc（0.3.0 起由 tool-executor-ptc 更名，沿用内核默认配额，对齐官方 ptc.patch.yml），
 #      run_code 为唯一直接调用的工具，其余能力全部通过 TypeScript SDK 绑定（tools.*）调用。
 #   2. 对齐官方 ptc.patch.yml：关闭 delegation 组内的 workflow-ptc 与 tool-workflow。
 #   3. 保持 persona complete: false：确保 tools:ptc-only、tools:sdk 与 plan:policy 完整注入。
@@ -119,6 +119,13 @@
   config:
     catalogDescriptionMaxLength: 120
 
+# ── 目标模式（同会话长任务 /goal 指令与模型侧工具，对齐 0.3.0 官方预设）──────
+- id: command-goal
+  name: '@deepseek-ai/dsh-command-goal'
+
+- id: tool-goal
+  name: '@deepseek-ai/dsh-tool-goal'
+
 # ── 计划模式（结构化规划 + PTC 600s 超时保护）──────────────────────────────────
 - id: planning
   name: cordis:group
@@ -209,13 +216,16 @@
     fetch: true
     searchTimeoutMs: 60000
 
-# ── PTC 执行器（对齐官方 ptc.patch.yml，沿用内核默认配额）─────────────────────
-- id: tool-executor-ptc
-  name: '@deepseek-ai/dsh-tool-executor-ptc'
+# ── PTC 工具根注册表（0.3.0 起由 tool-executor-ptc 更名；对齐官方 ptc.patch.yml）──────────
+- id: tool-registry-ptc
+  name: '@deepseek-ai/dsh-tool-registry-ptc'
 
-# ── 交付与插件管理（创造模式可用；插件市场保持关闭）───────────────────────────
+# ── 交付、文档工具与插件管理（创造模式可用；插件市场保持关闭）────────────────────
 - id: present
   name: '@deepseek-ai/dsh-tool-present'
+
+- id: tool-document
+  name: '@deepseek-ai/dsh-tool-document'
 
 - id: tool-plugin-manager
   name: '@deepseek-ai/dsh-plugin-manager/tools'
