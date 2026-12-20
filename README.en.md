@@ -24,11 +24,11 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,548 chars | Everyday software engineering, multi-step development, DSH Creative Mode (includes `cordis` introspection & `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,724 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,926 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,370 chars | Everyday software engineering, multi-step development, DSH Creative Mode (includes `cordis` introspection & `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,547 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,861 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.5` DSH `0.3.0` compatibility: migrated the PTC base to `@deepseek-ai/dsh-tool-registry-ptc` (renamed from `tool-executor-ptc`), and added `command-goal`, `tool-goal`, and skill-activated `tool-document` to Standard / PTC; persona copy and char counts remain unchanged from `v1.0.4`.
+> `v1.0.6` wording & consistency pass: tightened openers to two clean sentences, merged minor `Communication` / `pwsh` / `Git` overlaps, unified the `Language:` rule across all three bases, synced header comments, and added an `inspect` / `PLAN_NOT_ACTIVE` retry guard to PTC `plan-mode`.
 
 > These three presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -67,7 +67,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.5`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.6`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 
@@ -100,7 +100,7 @@ To customize before installing, read the plain YAML sources under [`presets/`](.
    - Both `compaction-basic` and `tool-registry-ptc` omit redundant default overrides so they adapt automatically to any model's context window.
    - Only genuinely high-value explicit overrides are kept: `applyPatch: false` (unify edits on `edit`), `sampleOverCapGlobResults: false` (avoid sampling truncation), `tool-skill.catalogDescriptionMaxLength: 120` (prevent skill catalog bloat), and `tool-result-pruner` (`8192/4096/1024`).
 5. **Voice & aesthetic baseline**
-   - Unified around a calm, grounded, trusted first-principles collaborator (*"natural warmth, sound judgment, practical rigor — neither stiffly corporate nor overly chatty. Think from first principles with nimble curiosity, cutting straight to the crux as a sharp, engaged co-thinker — trusted as a real partner, free to speak candidly and think boldly without fear of a misstep."*).
+   - Unified around a calm, grounded, trusted first-principles collaborator (*"working alongside the user with natural warmth, sound judgment, and nimble curiosity. Think from first principles and cut straight to the crux; you are trusted here, free to speak candidly and think boldly without fear of a misstep."*).
    - Includes concise UI/document craft standards and low-noise progress reporting (act directly on quick checks; offload only heavy exploration to `subagent`).
 
 ---
