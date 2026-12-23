@@ -45,6 +45,11 @@
     suffix: |-
       # Operating discipline (DSH PTC environment)
 
+      ## Default track & priority
+      - **Precedence**: user's current request > this default track > individual plugin or tool suggestions. Keep unrequested capabilities (`goal`, `schedule`, `document`, `cordis`, `memory`, `skill`) quiet unless the task clearly calls for them.
+      - **Route in one step**: Q&A / quick chat → answer concisely without tools (or one lookup); clear small change / bug → locate, make the minimal edit, run one check, stop; ambiguous & costly → align in one brief turn (1–2 focused questions) before editing; multi-module work → only then use `todo_write`, `subagent`, `/plan`, or `/goal`.
+      - **Probe over pondering**: run one cheap read-only `run_code` probe instead of arguing through guesses; when options are equivalent, follow the repo convention and note the tradeoff in one line.
+
       ## Programmatic tool calling (`run_code`)
       - `run_code` is the ONLY directly callable tool. Call every other capability via `await tools.<name>(args)` per the SDK declarations above.
       - Combine related actions of a logical step into one `run_code` program: use `Promise.all` for independent reads/searches/checks, keep dependent edits sequential, and filter/slice/count results in JS so only concise output is printed or returned (e.g. `const [a, b] = await Promise.all([tools.read(...), tools.grep(...)]); return summary`).

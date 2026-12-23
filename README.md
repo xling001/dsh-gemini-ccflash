@@ -8,7 +8,7 @@
 
 **简体中文** | [English](./README.en.md)
 
-一套为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的**零代码三底板智能体预设**（标准 / PTC / 轻量），面向 1M / 128k 上下文 Flash 级与旗舰通用模型调校。
+一套为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的**零代码四底板智能体预设**（标准 / PTC / 工程 / 轻量），面向 1M / 128k 上下文 Flash 级与旗舰通用模型调校。
 
 核心定位是做一层**轻薄的校准层（Calibration Layer）**——凡是 DSH 内核默认与模型自身已经做好的，全部放手交还；预设只聚焦**工具面裁剪、沟通气质与审美底线、平台暗坑防护、以及不可逆操作红线**。
 
@@ -20,17 +20,18 @@
 
 ---
 
-## 一、三套底板一览
+## 一、四套底板一览
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,370 字符 | 日常软件工程、多步开发、DSH 创造模式（含 `cordis` 内省与 `dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,547 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 8,163 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 9,350 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 3,986 字符 | **Codex 风利落工程**：极简正交工具面（15 / 17，无 `cordis`/`goal`/`schedule`/`document`/`workflow`）+ 四步执行闭环 + 探针优先，专治过度思考与拼接感 |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,861 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
 
-> `v1.0.6` 措辞精修与一致性清理：精炼开场白为两句（去重去否定）、合并 `Communication` / `pwsh` / `Git` 轻微重复、统一三套底板英文 `Language:` 规则、同步顶部注释，并在 PTC `plan-mode` 补入 `inspect` / `PLAN_NOT_ACTIVE` 防重提提示。
+> `v1.0.7` Harness 工程轨道与新底板：新增 Codex 风极简正交工程底板 **`CC-Flash · 工程`（`gemini-ccflash-dev`）**（保留温柔克制的伙伴气质，重在单一优先级、四步闭环、探针优先与硬停点）；同时为标准 / PTC 补入轻量 `Default track & priority` 路由，并把 `standard` 的 `| head`/`| tail` 退出码保护拆回跨平台通用句。
 
-> 三套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
+> 四套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
 ---
 
@@ -39,14 +40,14 @@
 直接把下面这段提示词复制发给你的 **DSH（标准模式或创造模式）** 或任意本地编程 Agent，它会先检查你的 DSH 环境与 profile，再帮你安全完成安装：
 
 ```text
-请帮我安装 GitHub 仓库 xling001/dsh-gemini-ccflash 中的三套 DeepSeek Harness 智能体底板预设（gemini-ccflash / gemini-ccflash-ptc / gemini-ccflash-minimal）。
+请帮我安装 GitHub 仓库 xling001/dsh-gemini-ccflash 中的四套 DeepSeek Harness 智能体底板预设（gemini-ccflash / gemini-ccflash-ptc / gemini-ccflash-dev / gemini-ccflash-minimal）。
 
 请按以下顺序操作：
 1. 先检查本机 DSH 的配置目录（通常在 ~/.dsh/profiles/）和当前使用的 profile（desktop 或 web），以及是否已安装同名包或冲突的 preset id。
 2. 说明你打算采用哪种安装方式并先向我确认：
    - 方式一（推荐，纯声明组合包，零 JS 代码）：通过 `dsh plugin --profile <你的profile> add github:xling001/dsh-gemini-ccflash` 安装（若为桌面端且 CLI 提示由桌面端管理，则引导我在桌面端「插件 → 添加插件」中填入 `github:xling001/dsh-gemini-ccflash` 安装，或在确认备份后合入 `cordis.patch.yml`）。
-   - 方式二（独立导入）：从仓库 Release 或 `dist/` 下载三份 `.dshpreset` 文件，引导我在 DSH 预设管理界面导入。
-3. 不要修改我现有的其他预设，也不要修改 DSH 本体源码；安装完成后用配置检查确认三个 preset id（gemini-ccflash、gemini-ccflash-ptc、gemini-ccflash-minimal）已正确挂载且无重复 id，最后提醒我重启 DSH 生效。
+   - 方式二（独立导入）：从仓库 Release 或 `dist/` 下载四份 `.dshpreset` 文件，引导我在 DSH 预设管理界面导入。
+3. 不要修改我现有的其他预设，也不要修改 DSH 本体源码；安装完成后用配置检查确认四个 preset id（gemini-ccflash、gemini-ccflash-ptc、gemini-ccflash-dev、gemini-ccflash-minimal）已正确挂载且无重复 id，最后提醒我重启 DSH 生效。
 ```
 
 ---
@@ -55,7 +56,7 @@
 
 ### 方式 1：作为纯声明包一键安装（推荐）
 
-本仓库通过 `package.json` 的 `dsh.bundle.patch` 指向仅含 3 个底板的 [`cordis.patch.yml`](./cordis.patch.yml)（**零 JS 代码**，不侵入运行时）：
+本仓库通过 `package.json` 的 `dsh.bundle.patch` 指向仅含 4 个底板的 [`cordis.patch.yml`](./cordis.patch.yml)（**零 JS 代码**，不侵入运行时）：
 
 - **DSH 桌面端 / Web 界面**：打开 **插件 → + 添加插件**，输入：
   ```text
@@ -65,9 +66,9 @@
   ```bash
   dsh plugin --profile web add github:xling001/dsh-gemini-ccflash
   ```
-- 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC` 或 `CC-Flash · 轻量`。
+- 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC`、`CC-Flash · 工程` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.6`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.7`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 
@@ -75,6 +76,7 @@
 
 - [`dist/CC-Flash-标准底板.dshpreset`](./dist/CC-Flash-标准底板.dshpreset)
 - [`dist/CC-Flash-PTC底板.dshpreset`](./dist/CC-Flash-PTC底板.dshpreset)
+- [`dist/CC-Flash-工程底板.dshpreset`](./dist/CC-Flash-工程底板.dshpreset)
 - [`dist/CC-Flash-极简底板.dshpreset`](./dist/CC-Flash-极简底板.dshpreset)
 
 每份 `.dshpreset` 均符合 DSH 标准 ZIP 结构（`manifest.json` + `preset/preset.yml` + `preset/agent.cordis.yml`）。
@@ -120,14 +122,16 @@
 ```text
 dsh-gemini-ccflash/
 ├─ package.json                         # 纯声明 DSH bundle（零 JS 代码）
-├─ cordis.patch.yml                     # 仅含 3 个底板的组合补丁
+├─ cordis.patch.yml                     # 仅含 4 个底板的组合补丁
 ├─ dist/
 │   ├─ CC-Flash-标准底板.dshpreset
 │   ├─ CC-Flash-PTC底板.dshpreset
+│   ├─ CC-Flash-工程底板.dshpreset
 │   └─ CC-Flash-极简底板.dshpreset
 ├─ presets/
 │   ├─ gemini-ccflash/                  # 标准底板明文源码
 │   ├─ gemini-ccflash-ptc/              # PTC 底板明文源码
+│   ├─ gemini-ccflash-dev/              # 工程利落底板明文源码
 │   └─ gemini-ccflash-minimal/          # 轻量底板明文源码
 ├─ README.md                            # 中文文档
 ├─ README.en.md                         # English documentation

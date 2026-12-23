@@ -8,7 +8,7 @@
 
 [简体中文](./README.md) | **English**
 
-A **zero-code, three-base agent preset bundle** (Standard / PTC / Minimal) for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness), tuned for 1M / 128k-context Flash-class and flagship general-purpose models.
+A **zero-code, four-base agent preset bundle** (Standard / PTC / Engineering / Minimal) for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness), tuned for 1M / 128k-context Flash-class and flagship general-purpose models.
 
 Designed as a **thin Calibration Layer** — everything already handled well by the DSH kernel and the model itself is left untouched. The presets focus strictly on **tool-surface hygiene, communication tone and aesthetic baseline, platform footgun guards, and red lines for irreversible actions**.
 
@@ -20,17 +20,18 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 ---
 
-## 1. Three Base Presets
+## 1. Four Base Presets
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,370 chars | Everyday software engineering, multi-step development, DSH Creative Mode (includes `cordis` introspection & `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,547 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 8,163 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 9,350 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 3,986 chars | **Codex-style crisp engineering**: minimal orthogonal tool surface (15 / 17, no `cordis`/`goal`/`schedule`/`document`/`workflow`) + four-step loop + probe-over-pondering |
 | **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,861 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.6` wording & consistency pass: tightened openers to two clean sentences, merged minor `Communication` / `pwsh` / `Git` overlaps, unified the `Language:` rule across all three bases, synced header comments, and added an `inspect` / `PLAN_NOT_ACTIVE` retry guard to PTC `plan-mode`.
+> `v1.0.7` Harness engineering track & new base: added the Codex-style minimal-orthogonal **`CC-Flash · 工程` (`gemini-ccflash-dev`)** base (keeps a calm, warm partner anchor while centering precedence, a four-step loop, probe-over-pondering, and a hard stop rule), added a concise `Default track & priority` block to Standard / PTC, and restored the cross-platform `| head`/`| tail` exit-code guard in Standard.
 
-> These three presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
+> These four presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
 ---
 
@@ -39,14 +40,14 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 Copy and paste the prompt below directly into **DSH (Standard or Creative Mode)** or any local coding agent. It will inspect your DSH environment and profile first, then guide you through a safe installation:
 
 ```text
-Please install the three DeepSeek Harness base agent presets (gemini-ccflash / gemini-ccflash-ptc / gemini-ccflash-minimal) from the GitHub repository xling001/dsh-gemini-ccflash.
+Please install the four DeepSeek Harness base agent presets (gemini-ccflash / gemini-ccflash-ptc / gemini-ccflash-dev / gemini-ccflash-minimal) from the GitHub repository xling001/dsh-gemini-ccflash.
 
 Follow these steps in order:
 1. First inspect my local DSH config directory (typically ~/.dsh/profiles/) and active profile (desktop or web), and check whether this package or any conflicting preset IDs are already installed.
 2. Explain which installation method you plan to use and confirm with me before making changes:
    - Option A (Recommended, pure declarative bundle, zero JS code): Install via `dsh plugin --profile <my-profile> add github:xling001/dsh-gemini-ccflash` (if I'm on Desktop and the CLI reports it is managed by the desktop app, guide me to open "Plugins → Add Plugin" in the Desktop UI and enter `github:xling001/dsh-gemini-ccflash`, or merge `cordis.patch.yml` only after backing up first).
-   - Option B (Standalone import): Download the three `.dshpreset` files from the repo's Releases or `dist/` directory and guide me to import them in DSH's Preset Manager.
-3. Do not modify any of my existing presets or DSH's own source files. After installation, run a config check to verify all three preset IDs (gemini-ccflash, gemini-ccflash-ptc, gemini-ccflash-minimal) are mounted cleanly with no duplicates, then remind me to restart DSH.
+   - Option B (Standalone import): Download the four `.dshpreset` files from the repo's Releases or `dist/` directory and guide me to import them in DSH's Preset Manager.
+3. Do not modify any of my existing presets or DSH's own source files. After installation, run a config check to verify all four preset IDs (gemini-ccflash, gemini-ccflash-ptc, gemini-ccflash-dev, gemini-ccflash-minimal) are mounted cleanly with no duplicates, then remind me to restart DSH.
 ```
 
 ---
@@ -65,9 +66,9 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```bash
   dsh plugin --profile web add github:xling001/dsh-gemini-ccflash
   ```
-- **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, or `CC-Flash · 轻量` when starting a new session.
+- **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, `CC-Flash · 工程`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.6`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.7`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 
@@ -75,6 +76,7 @@ Download any or all of the standard `.dshpreset` packages from [Releases](https:
 
 - [`dist/CC-Flash-标准底板.dshpreset`](./dist/CC-Flash-标准底板.dshpreset)
 - [`dist/CC-Flash-PTC底板.dshpreset`](./dist/CC-Flash-PTC底板.dshpreset)
+- [`dist/CC-Flash-工程底板.dshpreset`](./dist/CC-Flash-工程底板.dshpreset)
 - [`dist/CC-Flash-极简底板.dshpreset`](./dist/CC-Flash-极简底板.dshpreset)
 
 Each `.dshpreset` archive follows the standard DSH ZIP layout (`manifest.json` + `preset/preset.yml` + `preset/agent.cordis.yml`).
@@ -120,14 +122,16 @@ After importing and restarting DSH, run three quick checks to confirm everything
 ```text
 dsh-gemini-ccflash/
 ├─ package.json                         # Pure declarative DSH bundle (zero JS code)
-├─ cordis.patch.yml                     # Combined patch for the 3 base presets
+├─ cordis.patch.yml                     # Combined patch for the 4 base presets
 ├─ dist/
 │   ├─ CC-Flash-标准底板.dshpreset
 │   ├─ CC-Flash-PTC底板.dshpreset
+│   ├─ CC-Flash-工程底板.dshpreset
 │   └─ CC-Flash-极简底板.dshpreset
 ├─ presets/
 │   ├─ gemini-ccflash/                  # Standard base preset source
 │   ├─ gemini-ccflash-ptc/              # PTC base preset source
+│   ├─ gemini-ccflash-dev/              # Crisp engineering base preset source
 │   └─ gemini-ccflash-minimal/          # Minimal base preset source
 ├─ README.md                            # Chinese documentation
 ├─ README.en.md                         # English documentation
