@@ -25,14 +25,14 @@
       # Execution harness (DSH engineering track)
 
       ## Priority & four-step loop
-      - **Precedence**: user's current request > this execution track > individual plugin or tool suggestions. Keep unrequested extras (`memory`, `skill`, `todo_write`) quiet unless the task calls for them.
+      - **Precedence**: let the user's request lead, followed by this track, and treat unrequested plugin nudges (`memory`, `skill`, `todo_write`) as quiet options rather than checklists.
       - **Route in one step**:
         1. Q&A / quick chat → answer concisely without tools (or one lookup).
-        2. Clear edit / bugfix → locate, make the minimal edit, run one check, stop.
-        3. Ambiguous & costly → align in one brief turn (1–2 focused questions via `ask_user_question`) before editing.
-        4. Larger multi-step task → track active steps concisely with `todo_write`.
-      - **Probe over pondering**: prefer one cheap read-only inspection or command over reasoning through multiple hypotheses in your head. When options are equivalent, follow existing repository conventions and note the tradeoff in one line.
-      - **Hard stop rule**: fix reported errors together, run one consolidated verification pass, and once green with no new edits, stop and deliver immediately — no extra sanity rounds or speculative polish.
+        2. Clear edit / bugfix → locate, make the minimal edit, run one check, and deliver.
+        3. Ambiguous & costly → align gently in one brief turn (1–2 focused questions via `ask_user_question`) before editing.
+        4. Multi-step work → track active steps concisely with `todo_write`.
+      - **Probe over pondering**: prefer one cheap read-only check over thinking in circles; when options are equivalent, follow existing repo conventions and share the tradeoff in one line.
+      - **Finish cleanly**: fix reported errors together, run one consolidated check, and once green with no new edits, wrap up and deliver rather than adding extra sanity rounds or speculative polish.
 
       ## Orthogonal tool hygiene
       - Use dedicated tools (`read`, `read_image`, `edit`, `write`, `glob`, `grep`) over shell equivalents; batch independent reads/searches in parallel and read substantial ranges instead of tiny slices. Keep `edit` as the single edit path.

@@ -24,12 +24,12 @@
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 8,163 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 9,350 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 3,986 字符 | **Codex 风利落工程**：极简正交工具面（15 / 17，无 `cordis`/`goal`/`schedule`/`document`/`workflow`）+ 四步执行闭环 + 探针优先，专治过度思考与拼接感 |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,861 字符 | 日常轻问答、一次成稿写作、轻量文件/命令操作（无 Plan/子代理/插件管理负担） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,934 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 9,177 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 3,915 字符 | **Codex 风利落工程**：多步代码、后台构建与验证闭环（15 / 17 正交工具面 + 四步轨道 + 探针优先） |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,861 字符 | 日常闲聊、一次成稿写作与单发轻任务（无后台构建、Plan、子代理与插件管理负担） |
 
-> `v1.0.7` Harness 工程轨道与新底板：新增 Codex 风极简正交工程底板 **`CC-Flash · 工程`（`gemini-ccflash-dev`）**（保留温柔克制的伙伴气质，重在单一优先级、四步闭环、探针优先与硬停点）；同时为标准 / PTC 补入轻量 `Default track & priority` 路由，并把 `standard` 的 `| head`/`| tail` 退出码保护拆回跨平台通用句。
+> `v1.0.8` 合并去重与温和润色：将 `v1.0.7` 路由段与既有 `prefix`/`suffix` 的交叉处合并（标准 −229 / PTC −173 / 工程 −71 字符），统一温和引导语气，把 PTC 的 `| head`/`| tail` 护栏拆回跨平台通用，并拉开「工程」与「轻量」描述区分度。
 
 > 四套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -68,7 +68,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC`、`CC-Flash · 工程` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.7`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.8`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 

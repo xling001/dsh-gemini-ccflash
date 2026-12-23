@@ -24,12 +24,12 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 8,163 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 9,350 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 3,986 chars | **Codex-style crisp engineering**: minimal orthogonal tool surface (15 / 17, no `cordis`/`goal`/`schedule`/`document`/`workflow`) + four-step loop + probe-over-pondering |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,861 chars | Quick Q&A, single-pass writing, light file/command tasks (no Plan Mode, subagent, or plugin-management overhead) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,934 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 9,177 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 3,915 chars | **Codex-style crisp engineering**: multi-step code, background builds & verification loops (15 / 17 orthogonal tools + four-step loop + probe-over-pondering) |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,861 chars | Everyday chat, single-pass writing & one-shot light tasks (no background jobs, Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.7` Harness engineering track & new base: added the Codex-style minimal-orthogonal **`CC-Flash · 工程` (`gemini-ccflash-dev`)** base (keeps a calm, warm partner anchor while centering precedence, a four-step loop, probe-over-pondering, and a hard stop rule), added a concise `Default track & priority` block to Standard / PTC, and restored the cross-platform `| head`/`| tail` exit-code guard in Standard.
+> `v1.0.8` dedup & gentle-tone pass: folded overlaps between the `v1.0.7` routing block and existing `prefix`/`suffix` (Standard −229 / PTC −173 / Engineering −71 chars), smoothed wording into a consistent warm-guidance tone, restored the cross-platform `| head`/`| tail` guard in PTC, and sharpened the Engineering vs Minimal descriptions.
 
 > These four presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -68,7 +68,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, `CC-Flash · 工程`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.7`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.8`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 
