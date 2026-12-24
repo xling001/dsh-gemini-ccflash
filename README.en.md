@@ -24,12 +24,12 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,857 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,961 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 4,526 chars | **Codex-style crisp engineering**: multi-step code, background builds & verification loops (15 / 17 orthogonal tools + four-step loop + probe-over-pondering) |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,935 chars | Everyday chat, single-pass writing & one-shot light tasks (no background jobs, Plan Mode, subagent, or plugin-management overhead) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,813 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,950 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 4,512 chars | **Codex-style crisp engineering**: multi-step code, background builds & verification loops (15 / 17 orthogonal tools + four-step loop + probe-over-pondering) |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,937 chars | Everyday chat, single-pass writing & one-shot light tasks (no background jobs, Plan Mode, subagent, or plugin-management overhead) |
 
-> `v1.0.10` lightweight polish & zero-loss deduplication pass (entering steady slow-maintenance mode): merged duplicate scope, reversibility, and memory-restraint clauses in Standard / PTC and trimmed PTC wording already covered by the kernel SDK (Standard `7,857`, PTC `8,961`); unified `tools.*` references across PTC; trimmed minor redundancies in Engineering and Minimal while adding gentle on-demand restraint for `todo_write` / `ask_user_question` / `skill` in Minimal (`2,935` chars — all four base presets are net lighter than `v1.0.9`).
+> `v1.0.11` minor wording & formatting polish: fixed a stale subheading in Standard / PTC, removed internal plugin ID references from prompt prose, and smoothed remaining casing and punctuation details; behavior and structure remain unchanged.
 
 > These four presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -68,7 +68,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, `CC-Flash · 工程`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.10`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.11`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 

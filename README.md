@@ -24,12 +24,12 @@
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,857 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,961 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 4,526 字符 | **Codex 风利落工程**：多步代码、后台构建与验证闭环（15 / 17 正交工具面 + 四步轨道 + 探针优先） |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,935 字符 | 日常闲聊、一次成稿写作与单发轻任务（无后台构建、Plan、子代理与插件管理负担） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,813 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,950 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 4,512 字符 | **Codex 风利落工程**：多步代码、后台构建与验证闭环（15 / 17 正交工具面 + 四步轨道 + 探针优先） |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,937 字符 | 日常闲聊、一次成稿写作与单发轻任务（无后台构建、Plan、子代理与插件管理负担） |
 
-> `v1.0.10` 轻量收口与零损耗去重版（进入慢维护稳定期）：合并标准/PTC 中重复的可逆执行、范围约束与记忆克制条款，并移除 PTC 与内核 SDK 重复的示例冗余（标准 `7,857`、PTC `8,961`）；统一 PTC 全文 `tools.*` 绑定命名；精简工程与轻量的细碎重复句，同时为「轻量」补齐 `todo_write` / `ask_user_question` / `skill` 按需克制提醒（`2,935` 字符，四套底板均净减重）。
+> `v1.0.11` 极小措辞与细节微调：修正标准/PTC 残留小标题、去掉正文里的内部插件 ID 引用并统一平缓大小写与标点排版，其余结构与功能不变。
 
 > 四套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -68,7 +68,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC`、`CC-Flash · 工程` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.10`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.11`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 

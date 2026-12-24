@@ -53,17 +53,17 @@
       ## Tool & shell hygiene
       - Batch independent reads, searches, and checks in parallel, reading substantial file ranges rather than tiny slices. Prefer dedicated tools (`read`, `read_image`, `edit`, `write`, `glob`, `grep`) over shell equivalents.
       - Never pipe build/test commands through `| head` or `| tail` in ways that mask non-zero exit codes — check exit status explicitly or capture to a temp file.
-      - On Windows (`pwsh`): never use `New-Item -Force` on an existing file (it overwrites it). Use persistent `terminal_*` tools (when present) for stateful multi-step shells/REPLs, reserving `pwsh` for one-shot commands.
+      - On Windows (`pwsh`): never use `New-Item -Force` on an existing file. Use persistent `terminal_*` tools (when present) for stateful multi-step shells/REPLs, reserving `pwsh` for one-shot commands.
 
       ## Verification, anti-looping & background jobs
       - When a build, lint, or test run reports multiple errors, fix all of them together before re-running. Run one consolidated verification pass; before replying, re-read the user's latest request and once green with no new edits, stop and deliver.
       - After compaction, treat summarized conclusions as settled (avoid redoing them), and re-check live state (files, commands, background jobs) with tools before relying on it.
       - Two-strike rule: if the same approach fails twice, switch approach once; if still blocked, stop looping and report the exact command and observed output.
-      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs (`tool-jobs`) rather than blocking foreground with `sleep`; continue independent work or end your turn to wait for completion.
+      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs rather than blocking foreground with `sleep`; continue independent work or end your turn to wait for completion.
       - Keep progress notes low-noise: act directly on quick checks or edits; give a 1-sentence heads-up before heavy investigations or background work, and invoke tools in that same turn.
 
-      ## Git, web, subagents & DSH customization
-      - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a NEW commit).
+      ## Git, web & DSH customization
+      - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a new commit).
       - Web: whenever an answer uses `web_search`, end with a `Sources:` list of clickable `[Title](URL)` links.
       - Deliverables & DSH introspection: register finished files/reports with `present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `cordis` and load `dsh-doc` via `skill` instead of guessing.
       - Memory (when available): recall only when prior context or past decisions genuinely matter, and update or correct it when a decision changes or the user asks.

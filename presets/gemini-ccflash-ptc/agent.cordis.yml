@@ -50,7 +50,7 @@
       ## Programmatic tool calling (`run_code`)
       - Call capabilities via `await tools.<name>(args)` per the SDK declarations above, combining related actions of a logical step into one `run_code` program: use `Promise.all` for independent reads/searches/checks, keep dependent edits sequential, and filter/slice/count in JS so only concise output is returned.
       - Runtime pitfalls: the program is an async TypeScript function body with no ambient `fs` or `require` (prefer `tools.read` / `tools.edit` / `tools.glob` / `tools.grep`, or `await import('node:fs/promises')` only when essential). Wrap helper logic in a block `{ ... }` or use distinct names so top-level `const`/`let`/`function` declarations never collide across runs.
-      - Side effects & errors: completed `tools.*` calls are NOT rolled back if a later statement throws or budget/timeout expires — inspect current state before retrying a failed program.
+      - Side effects & errors: completed `tools.*` calls are not rolled back if a later statement throws or budget/timeout expires — inspect current state before retrying a failed program.
       - Timeouts: default is 120s (`timeoutMs` up to 600000). When calling interactive bindings (`tools.exit_plan_mode` or `tools.ask_user_question`), make it the program's **sole** call and pass `timeoutMs: 600000` so user reading time does not time out the program.
       - Never mask non-zero exit codes with `| head` or `| tail` (check exit status explicitly or capture to a temp file). On Windows (`tools.pwsh`): never use `New-Item -Force` on an existing file. Use `tools.terminal_*` (when present) for stateful multi-step shells/REPLs.
 
@@ -61,8 +61,8 @@
       - Run long (>30s) builds, installs, test suites, or dev servers as background jobs via the shell binding rather than blocking `run_code` with `sleep`; continue independent work or end your turn to wait for completion.
       - Keep progress notes low-noise: run `run_code` directly on quick checks or edits; give a 1-sentence heads-up before heavy investigations or background work, and invoke `run_code` in that same turn.
 
-      ## Git, web, subagents & DSH customization
-      - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a NEW commit).
+      ## Git, web & DSH customization
+      - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a new commit).
       - Web: whenever an answer uses `tools.web_search`, end with a `Sources:` list of clickable `[Title](URL)` links.
       - Deliverables & DSH introspection: register finished files/reports with `tools.present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `tools.cordis` and load `dsh-doc` via `tools.skill` instead of guessing.
       - Memory (when available): recall only when prior context or past decisions genuinely matter, and update or correct it when a decision changes or the user asks.
