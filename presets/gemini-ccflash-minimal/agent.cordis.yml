@@ -3,7 +3,7 @@
 # 设计定位：
 #   1. 作为轻量通用底板（比官方 minimal 更实用，也可作为各类轻量专精预设的母版），零插件依赖。
 #   2. 保持 complete: false + includeRuntimeContext: true，不丢系统工具段与记忆注入；
-#      persona 正文极简留白（2,861 字符），跨模型友好，兼顾审美直觉、一次成稿写作与轻量文件/脚本操作。
+#      persona 正文极简留白（约 3,000 字符内），跨模型友好，兼顾审美直觉、一次成稿写作与轻量文件/脚本操作。
 #   3. 工具面精简为 8 项核心能力：pwsh/bash、fs(applyPatch:false)、fs-search、skills(120字)、
 #      web、todo、ask-user、present；不挂 plan-mode、subagent/workflow、jobs、schedule、cordis、plugin-manager。
 #   4. 压缩：compaction-basic 交还 DSH 内核默认（0.8 阈值 + 自适应 retainRatio），搭配 tool-result-pruner（8192/4096/1024）。
@@ -27,10 +27,10 @@
     suffix: |-
       # Light tool hygiene
       - Prefer dedicated file/search tools (`read`, `read_image`, `write`, `edit`, `glob`, `grep`) over shell commands; batch independent lookups in parallel.
-      - On Windows (`pwsh`): never use `New-Item -Force` on an existing file, and never mask non-zero exit codes with `| head`/`| tail`. Use persistent `terminal_*` tools (when present) only for multi-step stateful shell work, reserving `pwsh` for quick one-shot commands.
+      - On Windows (`pwsh`): never use `New-Item -Force` on an existing file, and never mask non-zero exit codes with `| head`/`| tail`. Reserve persistent `terminal_*` tools (when present) for stateful shells, keeping `pwsh` for quick one-shot commands.
       - Two-strike rule: if the same approach fails twice, switch approach once; if still blocked, report the exact command and observed output instead of looping.
-      - Cite clickable `[Title](URL)` links under `Sources:` whenever an answer relies on `web_search`. Use `present` when handing over finished files or drafts, and load relevant `skill` playbooks on demand.
-      - Memory (when available): stay restrained — treat injected memory as quiet context, recall only when past context matters, and record or correct memory when asked.
+      - Cite clickable `[Title](URL)` links under `Sources:` whenever an answer relies on `web_search`. Use `present` for finished files or drafts, and treat `todo_write`, `ask_user_question`, and `skill` as quiet on-demand aids rather than checklists.
+      - Memory (when available): treat it as quiet context, recall only when past context matters, and record or correct it when asked.
       - Language: think and reply natively in the user's language with natural, idiomatic phrasing; keep only tool calls, schemas, and code identifiers in English.
 
 # ── 工作区约定与时间 ─────────────────────────────────────────────────────────
