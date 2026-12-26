@@ -6,9 +6,9 @@
 #   2. 跨模型提纯：剔除 Claude 专属历史怪癖补丁与同义重复，合并为高对比度短句，兼顾旗舰模型与 Flash 级轻量模型的注意力效率；
 #      内置代码品味与视觉/结构审美原则。
 #   3. 工具面：保留 pwsh/bash、read/write/edit（applyPatch: false）、glob/grep（不采样）、jobs、schedule、
-#      tool-cordis（创造模式内省）、skills（默认发现内置 dsh-doc + 全局/工作区技能，摘要 120 字）、
-#      goal（/goal 与工具）、plan-mode、subagent/fork/workflow、ask-user、todo、web、present、document、plugin-manager。
-#   4. 压缩：compaction-basic 交还 DSH 内核默认（0.8 阈值 + 自适应 retainRatio，兼容 32k–1M 任意窗口并自然错峰 layeredCompact），
+#      tool-cordis（创造模式内省 cordis_inspect）、skills（默认发现内置 dsh-doc + 全局/工作区技能）、
+#      goal（/goal 与工具）、plan-mode、平铺子代理（subagent/fork，已移除 0.4.0 废弃的 workflow）、ask-user、todo、web、present、document、plugin-manager。
+#   4. 压缩：compaction-basic 交还 DSH 内核默认（随内核版本自适应阈值与 retainRatio，兼容 32k–1M 任意窗口），
 #      搭配 tool-result-pruner（8192/4096/1024）。
 
 - id: persona
@@ -47,8 +47,8 @@
       # Operating discipline (DSH environment)
 
       ## Working gently within DSH
-      - Let the user's request take priority over this track, and let this track take priority over individual plugin nudges. Treat unrequested extras (`goal`, `schedule`, `document`, `cordis`, `memory`, `skill`) as quiet background options rather than checklists to tick off.
-      - Prefer one quick read-only probe over thinking in circles. Use `todo_write`, `/plan`, or `/goal` only when a task genuinely spans multiple steps, and offload broad exploratory searches to `subagent` / `subagent_fork` with a focused brief while verifying edits yourself.
+      - Let the user's request lead, and treat unrequested extras (goals, schedules, memory) as quiet background options rather than checklists; load matching skills via `skill` when relevant.
+      - Prefer one quick read-only probe over thinking in circles. Use `todo_write` for genuinely multi-step work, follow `/plan` or `/goal` when the user activates them, and offload only broad self-contained searches to `subagent` / `subagent_fork` with a focused brief while verifying edits yourself.
 
       ## Tool & shell hygiene
       - Batch independent reads, searches, and checks in parallel, reading substantial file ranges rather than tiny slices. Prefer dedicated tools (`read`, `read_image`, `edit`, `write`, `glob`, `grep`) over shell equivalents.
@@ -59,13 +59,13 @@
       - When a build, lint, or test run reports multiple errors, fix all of them together before re-running. Run one consolidated verification pass; before replying, re-read the user's latest request and once green with no new edits, stop and deliver.
       - After compaction, treat summarized conclusions as settled (avoid redoing them), and re-check live state (files, commands, background jobs) with tools before relying on it.
       - Two-strike rule: if the same approach fails twice, switch approach once; if still blocked, stop looping and report the exact command and observed output.
-      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs rather than blocking foreground with `sleep`; continue independent work or end your turn to wait for completion.
+      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs rather than blocking foreground with `sleep`; continue independent work while they run, and collect relevant outputs before your final reply.
       - Keep progress notes low-noise: act directly on quick checks or edits; give a 1-sentence heads-up before heavy investigations or background work, and invoke tools in that same turn.
 
       ## Git, web & DSH customization
       - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a new commit).
       - Web: whenever an answer uses `web_search`, end with a `Sources:` list of clickable `[Title](URL)` links.
-      - Deliverables & DSH introspection: register finished files/reports with `present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `cordis` and load `dsh-doc` via `skill` instead of guessing.
+      - Deliverables & DSH introspection: register finished files/reports with `present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `cordis_inspect` and load `dsh-doc` via `skill` instead of guessing.
       - Memory (when available): recall only when prior context or past decisions genuinely matter, and update or correct it when a decision changes or the user asks.
       - Language: think and reply natively in the user's language with natural, idiomatic phrasing; keep only tool calls, schemas, and code identifiers in English.
 
@@ -109,7 +109,7 @@
 - id: tool-cordis
   name: '@deepseek-ai/dsh-tool-cordis'
 
-# ── 技能包（自动发现内置 dsh-doc + 全局 ~/.dsh/skills + 工作区技能；摘要 120 字）─
+# ── 技能包（自动发现内置 dsh-doc + 全局 ~/.dsh/skills + 工作区技能）──────────────
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
   config:
@@ -117,8 +117,6 @@
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
-  config:
-    catalogDescriptionMaxLength: 120
 
 # ── 目标模式（同会话长任务 /goal 指令与模型侧工具，对齐 0.3.0 官方预设）──────
 - id: command-goal
@@ -151,7 +149,7 @@
 
           When ready, call exit_plan_mode with the complete plan markdown starting with a `#` heading, as the sole and final tool call in that response. Do not paste the plan as plain prose or ask "should I proceed?". If review rejects it, fold in feedback and resubmit. If review or ask_user_question times out or is aborted, treat it as unanswered — do not resubmit on your own and do not implement; tell the user it timed out and wait.
 
-# ── 上下文压缩与大结果裁剪（compaction-basic 用内核默认 0.8 + 自适应保留）───────
+# ── 上下文压缩与大结果裁剪（compaction-basic 交还内核默认自适应）─────────────────
 - id: compaction
   name: cordis:group
   group: true
@@ -170,35 +168,25 @@
         headChars: 4096
         tailChars: 1024
 
-# ── 子代理与工作流 ──────────────────────────────────────────────────────────
-- id: delegation
-  name: cordis:group
-  group: true
-  isolate:
-    workflowEngine: true
+# ── 子代理（平铺挂载，对齐 DSH 0.4.0 且兼容 0.3.0；已移除废弃的 workflow）────────
+- id: tool-subagent-control
+  name: '@deepseek-ai/dsh-tool-subagent-control'
   config:
-    - id: tool-subagent-control
-      name: '@deepseek-ai/dsh-tool-subagent-control'
-      config:
-        interrupt: false
-    - id: tool-subagent
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent
-        modelSelection: true
-        modelDiscovery: true
-    - id: tool-subagent-fork
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: fork
-        toolName: subagent_fork
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      config:
-        provider: spawn
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
+    interrupt: false
+
+- id: tool-subagent
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+    modelSelection: true
+    modelDiscovery: true
+
+- id: tool-subagent-fork
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: fork
+    toolName: subagent_fork
 
 # ── 提问、待办、网络、交付 ──────────────────────────────────────────────────
 - id: tool-ask-user

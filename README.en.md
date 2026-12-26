@@ -14,9 +14,9 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 - **Zero JS Runtime Code**: Pure declarative configuration — no custom runtime hooks, no tool shadowing, and zero breakage risk on kernel upgrades.
 - **Full Native DSH Capability Preservation**: Uses `complete: false` + dual `prefix`/`suffix` slots so Plan Mode (`plan:policy`), PTC's dynamic TypeScript SDK (`tools:sdk`), overflow search spill files, long-term memory, and global terminal plugins stay completely intact.
-- **Cross-Context-Window Compatibility**: Defers compaction settings to DSH kernel defaults (`0.8` threshold + adaptive `retainRatio`), running smoothly across 32k–1M context windows while naturally coexisting with layered compaction plugins.
+- **Cross-Context-Window Compatibility**: Defers compaction settings to DSH kernel defaults (adaptive threshold & `retainRatio` across DSH `0.3` / `0.4`), running smoothly across 32k–1M context windows while naturally coexisting with layered compaction plugins.
 
-> Verified target: DSH `0.3.0-rc.3` (client `2.0.29-next`), cross-platform (prefers `pwsh` on Windows, automatically switches to `bash` on macOS / Linux). For `0.2.x`, use [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4).
+> Verified target: DSH `0.3.0-rc.3` (client `2.0.29-next`) with forward compatibility for DSH `0.4.0` (removed deprecated `workflow` plugins and flattened subagent entries), cross-platform (prefers `pwsh` on Windows, automatically switches to `bash` on macOS / Linux). For `0.2.x`, use [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4).
 
 ---
 
@@ -24,12 +24,12 @@ Designed as a **thin Calibration Layer** — everything already handled well by 
 
 | Display Name | Preset ID | File (`.dshpreset`) | Compaction & Pruning | Persona Length | Best For |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,813 chars | Everyday full-capability dev & DSH Creative Mode (`cordis`, `goal`, `document`, `dsh-doc`) |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 8,950 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 4,512 chars | **Codex-style crisp engineering**: multi-step code, background builds & verification loops (15 / 17 orthogonal tools + four-step loop + probe-over-pondering) |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,937 chars | Everyday chat, single-pass writing & one-shot light tasks (no background jobs, Plan Mode, subagent, or plugin-management overhead) |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | Kernel default + `pruner` | 7,791 chars | Everyday full-capability dev & DSH Creative Mode (`cordis_inspect`, `goal`, `document`, `dsh-doc`) |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | Kernel default + `pruner` | 9,267 chars | Programmatic Tool Calling (`run_code` one-program-per-step, `Promise.all` parallel batching) |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | Kernel default + `pruner` | 4,542 chars | **Codex-style crisp engineering**: multi-step code, background builds & verification loops (16 / 18 orthogonal tools + four-step loop + probe-over-pondering + zero-overhead on-demand `document`) |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | Kernel default + `pruner` | 2,997 chars | Everyday chat, single-pass writing & one-shot light tasks (pure foreground shell, no background-job / Plan / subagent overhead, zero-overhead on-demand `document`) |
 
-> `v1.0.11` minor wording & formatting polish: fixed a stale subheading in Standard / PTC, removed internal plugin ID references from prompt prose, and smoothed remaining casing and punctuation details; behavior and structure remain unchanged.
+> `v1.0.12` kernel-verified bug fixes & DSH `0.3 / 0.4` dual-compatibility pass: removed `workflow` plugins dropped in `0.4.0` and flattened subagent entries; set `enableRunInBackground: false` on `pwsh`/`bash` in Minimal to eliminate background-controller warnings; added zero-overhead `tool-document` to Engineering and Minimal; removed the `120`-char skill-catalog truncation (restoring full trigger & exclusion cues); fixed `cordis_inspect` / `tools.cordis_inspect` naming; and aligned PTC with `inspect(...)`, `ToolCallError` handling, and scoped-REPL semantics.
 
 > These four presets also serve cleanly as parent templates for deriving domain-specific presets (writing, ops, game modding, mobile dev, etc.).
 
@@ -68,7 +68,7 @@ This repository exposes a pure declarative patch ([`cordis.patch.yml`](./cordis.
   ```
 - **Restart DSH** after installation. You can then select `CC-Flash · 标准`, `CC-Flash · PTC`, `CC-Flash · 工程`, or `CC-Flash · 轻量` when starting a new session.
 
-> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.11`).
+> For future updates, `remove` and `add` again (or pin a specific release tag such as `github:xling001/dsh-gemini-ccflash#v1.0.12`).
 
 ### Method 2: Import `.dshpreset` Files in DSH UI
 
@@ -95,12 +95,12 @@ To customize before installing, read the plain YAML sources under [`presets/`](.
 2. **Why no tool-description shadowing?**
    `@deepseek-ai/dsh-tool-fs-search` checks strict reference equality (`ctx.tools.get(exec.name, exec.agent) !== tool`) in its `tools/post-execute` hook. Shallow-cloning `glob`/`grep` via a plugin to tweak descriptions silently disables overflow `spill` file creation. Leaving native tool objects untouched preserves spill behavior and eliminates kernel-upgrade maintenance burden.
 3. **PTC-specific footgun hardening**
-   - Aligned with official `ptc.patch.yml`: mounts `@deepseek-ai/dsh-tool-registry-ptc` (renamed from `tool-executor-ptc` in `0.3.0`, kernel default quotas) and disables redundant `workflow-ptc` / `tool-workflow`.
-   - **Approval timeout guard**: Under PTC, `tools.exit_plan_mode` and `tools.ask_user_question` run inside `run_code`, where user reading time counts against the default 120s timeout. The preset enforces isolating them as the sole call in a `run_code` block with `timeoutMs: 600000`.
-   - **Redeclaration & side-effect guards**: Encourages block scoping (`{ ... }`) to avoid cross-call top-level identifier collisions, and reminds the model that completed tool side effects do not auto-rollback on subsequent errors.
+   - Aligned with official `ptc.patch.yml`: mounts `@deepseek-ai/dsh-tool-registry-ptc` (renamed from `tool-executor-ptc` in `0.3.0`, kernel default quotas), flattens subagent entries, and removes `workflow` plugins deprecated in `0.4.0`.
+   - **Approval timeout & output contract guards**: Under PTC, `tools.exit_plan_mode` and `tools.ask_user_question` run inside `run_code`, where user reading time counts against the default 120s timeout. The preset enforces isolating them as the sole binding with `timeoutMs: 600000` on `run_code`, calling `inspect(...)` so outcomes appear in output, and catching `ToolCallError` for Plan Mode revisions.
+   - **Scoped-REPL state & side-effect guards**: Encourages block scoping (`{ ... }`) to keep persistent top-level copies clean, warns that sandbox escalations/fresh runs do not inherit earlier variables, and reminds the model that completed tool side effects do not auto-rollback on subsequent errors.
 4. **Handing defaults back to the kernel**
-   - Both `compaction-basic` and `tool-registry-ptc` omit redundant default overrides so they adapt automatically to any model's context window.
-   - Only genuinely high-value explicit overrides are kept: `applyPatch: false` (unify edits on `edit`), `sampleOverCapGlobResults: false` (avoid sampling truncation), `tool-skill.catalogDescriptionMaxLength: 120` (prevent skill catalog bloat), and `tool-result-pruner` (`8192/4096/1024`).
+   - `compaction-basic`, `tool-registry-ptc`, and `tool-skill` (keeping the kernel's default 500-char catalog descriptions so skill trigger cues stay intact) omit redundant overrides and adapt automatically across DSH `0.3` / `0.4`.
+   - Only genuinely high-value explicit overrides are kept: `applyPatch: false` (unify edits on `edit`), `sampleOverCapGlobResults: false` (avoid sampling truncation), `enableRunInBackground: false` (pure foreground shell in Minimal), and `tool-result-pruner` (`8192/4096/1024`).
 5. **Voice & aesthetic baseline**
    - Unified around a calm, grounded, trusted first-principles collaborator (*"working alongside the user with natural warmth, sound judgment, and nimble curiosity. Think from first principles and cut straight to the crux; you are trusted here, free to speak candidly and think boldly without fear of a misstep."*).
    - Includes concise UI/document craft standards and low-noise progress reporting (act directly on quick checks; offload only heavy exploration to `subagent`).
@@ -113,7 +113,7 @@ After importing and restarting DSH, run three quick checks to confirm everything
 
 1. **Plan Mode**: In `CC-Flash · 标准` or `CC-Flash · PTC`, enter `/plan` with a small task. Confirm the model stays read-only during exploration and submits a structured plan via `exit_plan_mode` (and passes `timeoutMs: 600000` in PTC).
 2. **PTC Parallel Batching**: In `CC-Flash · PTC`, ask the model to read two files and count their lines. Confirm it uses a single `run_code` call with `Promise.all([tools.read(...), tools.read(...)])` and prints only concise output.
-3. **Creative Mode Introspection**: In `CC-Flash · 标准`, ask the model to inspect any mounted service via the `cordis` tool to confirm Creative Mode introspection works.
+3. **Creative Mode Introspection**: In `CC-Flash · 标准`, ask the model to inspect any mounted service via the `cordis_inspect` tool to confirm Creative Mode introspection works.
 
 ---
 

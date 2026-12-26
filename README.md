@@ -14,9 +14,9 @@
 
 - **零 JS 运行时代码**：不注入自定义钩子，不 shadow 工具定义，无内核升级破坏风险
 - **完整保留 DSH 原生能力**：`complete: false` + `prefix`/`suffix` 双槽位，完整保住 Plan Mode（`plan:policy`）、PTC 动态 TypeScript SDK（`tools:sdk`）、超量检索 spill 落盘、长期记忆与全局终端插件
-- **跨模型窗口兼容**：压缩参数交还内核默认（`0.8` 阈值 + 自适应 `retainRatio`），32k–1M 上下文窗口均可平稳运行，同时天然错峰兼容分层压缩类插件
+- **跨模型窗口兼容**：压缩参数交还内核默认（随内核版本自适应阈值与 `retainRatio`，平滑兼容 DSH `0.3` / `0.4`），32k–1M 上下文窗口均可平稳运行，同时天然错峰兼容分层压缩类插件
 
-> 目标验证环境：DSH `0.3.0-rc.3`（客户端 `2.0.29-next`），跨平台（Windows 优先适配 `pwsh`，macOS / Linux 自动切换 `bash`）。`0.2.x` 用户请使用 [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4)。
+> 目标验证环境：DSH `0.3.0-rc.3`（客户端 `2.0.29-next`），并已完成 DSH `0.4.0` 向前兼容（移除废弃 `workflow`、子代理平铺挂载），跨平台（Windows 优先适配 `pwsh`，macOS / Linux 自动切换 `bash`）。`0.2.x` 用户请使用 [`v1.0.4`](https://github.com/xling001/dsh-gemini-ccflash/releases/tag/v1.0.4)。
 
 ---
 
@@ -24,12 +24,12 @@
 
 | 显示名 | Preset ID | 文件（`.dshpreset`） | 压缩与裁剪 | Persona 正文 | 适用场景 |
 |---|---|---|---|---:|---|
-| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,813 字符 | 日常全能开发、DSH 创造模式（含 `cordis` 内省、`goal`、`document`、`dsh-doc`） |
-| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 8,950 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
-| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 4,512 字符 | **Codex 风利落工程**：多步代码、后台构建与验证闭环（15 / 17 正交工具面 + 四步轨道 + 探针优先） |
-| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,937 字符 | 日常闲聊、一次成稿写作与单发轻任务（无后台构建、Plan、子代理与插件管理负担） |
+| **CC-Flash · 标准** | `gemini-ccflash` | `dist/CC-Flash-标准底板.dshpreset` | 内核默认 + `pruner` | 7,791 字符 | 日常全能开发、DSH 创造模式（含 `cordis_inspect`、`goal`、`document`、`dsh-doc`） |
+| **CC-Flash · PTC** | `gemini-ccflash-ptc` | `dist/CC-Flash-PTC底板.dshpreset` | 内核默认 + `pruner` | 9,267 字符 | 程序化工具调用（`run_code` 一步一程序、`Promise.all` 并行批处理） |
+| **CC-Flash · 工程** | `gemini-ccflash-dev` | `dist/CC-Flash-工程底板.dshpreset` | 内核默认 + `pruner` | 4,542 字符 | **Codex 风利落工程**：多步代码、后台构建与验证闭环（16 / 18 正交工具面 + 四步轨道 + 探针优先 + 按需零开销 `document`） |
+| **CC-Flash · 轻量** | `gemini-ccflash-minimal` | `dist/CC-Flash-极简底板.dshpreset` | 内核默认 + `pruner` | 2,997 字符 | 日常闲聊、一次成稿写作与单发轻任务（纯前台 Shell、无后台构建/Plan/子代理负担、含按需零开销 `document`） |
 
-> `v1.0.11` 极小措辞与细节微调：修正标准/PTC 残留小标题、去掉正文里的内部插件 ID 引用并统一平缓大小写与标点排版，其余结构与功能不变。
+> `v1.0.12` 内核实测排雷与 DSH `0.3 / 0.4` 双兼容版：移除 `0.4.0` 废弃的 `workflow` 并平铺子代理；为「轻量」关闭 `pwsh/bash` 后台广告（消除无 `tool-jobs` 时的日志异常）；为「工程」「轻量」补挂零常驻开销的 `tool-document`；撤掉技能描述 `120` 字硬截断（回退内核默认 `500`）以恢复完整触发词与边界；修正 `cordis_inspect` / `tools.cordis_inspect` 工具名，并对齐 PTC 的 `inspect()` 输出、`ToolCallError` 捕获与 scoped-REPL 契约。
 
 > 四套底板也可以直接作为母版，按自己的领域需求（写作、运维、游戏模组、移动端开发等）进一步衍生专精预设。
 
@@ -68,7 +68,7 @@
   ```
 - 安装完成后**重启 DSH**，新建会话时即可在预设列表中选择 `CC-Flash · 标准`、`CC-Flash · PTC`、`CC-Flash · 工程` 或 `CC-Flash · 轻量`。
 
-> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.11`）。
+> 若后续更新，建议先 `remove` 再重新 `add`（或使用带版本号的引用，如 `github:xling001/dsh-gemini-ccflash#v1.0.12`）。
 
 ### 方式 2：在 DSH 界面直接导入 `.dshpreset`
 
@@ -95,12 +95,12 @@
 2. **为什么不做工具描述 Shadow？**
    `@deepseek-ai/dsh-tool-fs-search` 在 `tools/post-execute` 钩子中检查 `ctx.tools.get(exec.name, exec.agent) !== tool`（严格引用相等）。若通过插件浅拷贝 shadow 修改 `glob`/`grep` 描述，会静默跳过超量结果的 `spill` 落盘。保持原生工具对象不动，既能完整保留 spill 机制，也彻底消除内核升级维护成本。
 3. **PTC 版针对真实暗坑的专项加固**
-   - 对齐官方 `ptc.patch.yml`：挂载 `@deepseek-ai/dsh-tool-registry-ptc`（`0.3.0` 起由 `tool-executor-ptc` 更名，沿用内核默认配额），关闭无意义的 `workflow-ptc` 与 `tool-workflow`；
-   - **审批超时防护**：PTC 下 `tools.exit_plan_mode` 与 `tools.ask_user_question` 跑在 `run_code` 内，用户阅读时间会计入默认 120s 超时，因此明确要求单独成程序并传入 `timeoutMs: 600000`；
-   - **防重声明与副作用提醒**：提醒使用块级作用域 `{ ... }` 避免跨调用顶层标识符冲突，并明确已完成的工具副作用不会随后续异常自动回滚。
+   - 对齐官方 `ptc.patch.yml`：挂载 `@deepseek-ai/dsh-tool-registry-ptc`（`0.3.0` 起由 `tool-executor-ptc` 更名，沿用内核默认配额），子代理平铺挂载并移除 `0.4.0` 废弃的 `workflow`；
+   - **审批超时与输出契约防护**：PTC 下 `tools.exit_plan_mode` 与 `tools.ask_user_question` 跑在 `run_code` 内，用户阅读时间会计入默认 120s 超时，因此明确要求单独成程序、在外层 `run_code` 传入 `timeoutMs: 600000`，并对返回值调用 `inspect(...)`（且用 `try/catch` 捕获 `ToolCallError` 以读取 Plan 驳回意见）；
+   - **scoped-REPL 状态卫生与副作用提醒**：提醒使用块级作用域 `{ ... }` 保持顶层持久副本干净、不假设提权/新进程继承外层变量，并明确已完成的工具副作用不会随后续异常自动回滚。
 4. **把默认参数交还给内核**
-   - `compaction-basic` 与 `tool-registry-ptc` 均不硬编码多余默认值，自动适应不同模型的上下文窗口；
-   - 仅保留真正高价值的显式配置：`applyPatch: false`（统一走 `edit`）、`sampleOverCapGlobResults: false`（不采样截断）、`tool-skill.catalogDescriptionMaxLength: 120`（防技能目录膨胀）、`tool-result-pruner`（`8192/4096/1024`）。
+   - `compaction-basic`、`tool-registry-ptc` 与 `tool-skill`（保留内核默认 500 字摘要以保住技能触发词）均不硬编码多余覆盖，自动适应不同模型窗口与 DSH `0.3` / `0.4` 内核演进；
+   - 仅保留真正高价值的显式配置：`applyPatch: false`（统一走 `edit`）、`sampleOverCapGlobResults: false`（不采样截断）、`enableRunInBackground: false`（轻量版纯前台 Shell）、`tool-result-pruner`（`8192/4096/1024`）。
 5. **气质与审美直觉**
    - 统一定调为温润、清醒、被充分信任的共创搭档（*working alongside the user with natural warmth, sound judgment, and nimble curiosity. Think from first principles and cut straight to the crux; you are trusted here, free to speak candidly and think boldly without fear of a misstep.*）；
    - 内置简洁的 UI / 文档审美原则与低噪音进度汇报规范（单查直改不废话，重调查才下沉 `subagent`）。
@@ -113,7 +113,7 @@
 
 1. **Plan Mode 核验**：在 `CC-Flash · 标准` 或 `CC-Flash · PTC` 中输入 `/plan` 提一个小需求，确认模型保持只读探索并最终通过 `exit_plan_mode` 提交结构化计划（PTC 版确认带了 `timeoutMs: 600000`）。
 2. **PTC 并行核验**：在 `CC-Flash · PTC` 中让模型同时读取两个文件并统计行数，确认在单个 `run_code` 内通过 `Promise.all([tools.read(...), tools.read(...)])` 完成且只打印精简结果。
-3. **创造模式核验**：在 `CC-Flash · 标准` 中让模型调用 `cordis` 工具查看当前挂载的任意服务，确认创造模式内省正常。
+3. **创造模式核验**：在 `CC-Flash · 标准` 中让模型调用 `cordis_inspect` 工具查看当前挂载的任意服务，确认创造模式内省正常。
 
 ---
 

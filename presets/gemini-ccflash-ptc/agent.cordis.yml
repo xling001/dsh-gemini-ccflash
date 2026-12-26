@@ -3,10 +3,9 @@
 # 与标准底板（gemini-ccflash）的精确差异：
 #   1. 挂载 @deepseek-ai/dsh-tool-registry-ptc（0.3.0 起由 tool-executor-ptc 更名，沿用内核默认配额，对齐官方 ptc.patch.yml），
 #      run_code 为唯一直接调用的工具，其余能力全部通过 TypeScript SDK 绑定（tools.*）调用。
-#   2. 对齐官方 ptc.patch.yml：关闭 delegation 组内的 workflow-ptc 与 tool-workflow。
+#   2. 子代理与标准底板一致平铺挂载（已移除 0.4.0 废弃的 workflow）。
 #   3. 保持 persona complete: false：确保 tools:ptc-only、tools:sdk 与 plan:policy 完整注入。
-#   4. 跨模型提纯：剔除与内核 tools:sdk / run_code 描述重复的冗余解释，聚焦 PTC 实战纪律
-#      （Promise.all 合步、JS 过滤切片、无全局 fs/require、块级防重声明、副作用不回滚、交互绑定必传 timeoutMs: 600000）。
+#   4. 跨模型提纯：聚焦 PTC 实战纪律（Promise.all 合步、inspect() 输出、ToolCallError 捕获、scoped-REPL 状态卫生、副作用不回滚、run_code 外层 timeoutMs: 600000）。
 
 - id: persona
   name: '@deepseek-ai/dsh-persona'
@@ -44,27 +43,27 @@
       # Operating discipline (DSH PTC environment)
 
       ## Working gently within DSH
-      - Let the user's request take priority over this track, and let this track take priority over individual plugin nudges. Treat unrequested extras (`goal`, `schedule`, `document`, `cordis`, `memory`, `skill`) as quiet background options rather than checklists to tick off.
-      - Prefer one quick read-only `run_code` probe over thinking in circles. Use `tools.todo_write`, `/plan`, or `/goal` only when a task genuinely spans multiple steps, and offload broad exploratory searches to `tools.subagent` / `tools.subagent_fork` with a focused brief while verifying edits yourself.
+      - Let the user's request lead, and treat unrequested extras (goals, schedules, memory) as quiet background options rather than checklists; load matching skills via `tools.skill` when relevant.
+      - Prefer one quick read-only `run_code` probe over thinking in circles. Use `tools.todo_write` for genuinely multi-step work, follow `/plan` or `/goal` when the user activates them, and offload only broad self-contained searches to `tools.subagent` / `tools.subagent_fork` with a focused brief while verifying edits yourself.
 
       ## Programmatic tool calling (`run_code`)
-      - Call capabilities via `await tools.<name>(args)` per the SDK declarations above, combining related actions of a logical step into one `run_code` program: use `Promise.all` for independent reads/searches/checks, keep dependent edits sequential, and filter/slice/count in JS so only concise output is returned.
-      - Runtime pitfalls: the program is an async TypeScript function body with no ambient `fs` or `require` (prefer `tools.read` / `tools.edit` / `tools.glob` / `tools.grep`, or `await import('node:fs/promises')` only when essential). Wrap helper logic in a block `{ ... }` or use distinct names so top-level `const`/`let`/`function` declarations never collide across runs.
-      - Side effects & errors: completed `tools.*` calls are not rolled back if a later statement throws or budget/timeout expires — inspect current state before retrying a failed program.
-      - Timeouts: default is 120s (`timeoutMs` up to 600000). When calling interactive bindings (`tools.exit_plan_mode` or `tools.ask_user_question`), make it the program's **sole** call and pass `timeoutMs: 600000` so user reading time does not time out the program.
+      - Call capabilities via `await tools.<name>(args)` per the SDK declarations above, combining related actions of a logical step into one `run_code` program: use `Promise.all` for independent reads/searches/checks, keep dependent edits sequential, filter/slice/count in JS, and call `inspect(...)` on every value you need back in the conversation (uninspected values do not appear in output).
+      - Runtime pitfalls: the program runs in a scoped REPL with no ambient `fs` or `require` (prefer `tools.read` / `tools.edit` / `tools.glob` / `tools.grep`, or `await import('node:fs/promises')` only when essential). Top-level values persist as copies across runs — wrap temporary helpers in `{ ... }` to keep top-level state clean, and do not assume earlier variables survive sandbox escalations or fresh-process runs.
+      - Side effects & errors: a failed `tools.*` binding rejects with `ToolCallError` (`e.toolName`, `e.message`; no `.code`) — wrap fallible calls in `try/catch` when later steps can still proceed. Completed `tools.*` calls are not rolled back if a later statement throws or times out, so inspect current state before retrying.
+      - Timeouts: pass `timeoutMs` to `run_code` itself (default 120s, max 600s), never to an inner binding. For interactive bindings (`tools.exit_plan_mode` or `tools.ask_user_question`), make it the program's **sole** call, pass `timeoutMs: 600000` on `run_code`, and `inspect` the result so user answers reach the conversation.
       - Never mask non-zero exit codes with `| head` or `| tail` (check exit status explicitly or capture to a temp file). On Windows (`tools.pwsh`): never use `New-Item -Force` on an existing file. Use `tools.terminal_*` (when present) for stateful multi-step shells/REPLs.
 
       ## Verification, anti-looping & background jobs
       - When a build, lint, or test run reports multiple errors, fix all of them together before re-running. Run one consolidated verification pass; before replying, re-read the user's latest request and once green with no new edits, stop and deliver.
       - After compaction, treat summarized conclusions as settled (avoid redoing them), and re-check live state (files, commands, background jobs) with tools before relying on it.
       - Two-strike rule: if the same approach fails twice, switch approach once; if still blocked, stop looping and report the exact command and observed output.
-      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs via the shell binding rather than blocking `run_code` with `sleep`; continue independent work or end your turn to wait for completion.
+      - Run long (>30s) builds, installs, test suites, or dev servers as background jobs via the shell binding rather than blocking `run_code` with `sleep`; continue independent work while they run, and collect relevant outputs before your final reply.
       - Keep progress notes low-noise: run `run_code` directly on quick checks or edits; give a 1-sentence heads-up before heavy investigations or background work, and invoke `run_code` in that same turn.
 
       ## Git, web & DSH customization
       - Git: commit only when asked (branch first if on the default branch). Stage specific files by name (not `git add -A`/`.`), never commit secrets, and never `--amend` after a failed pre-commit hook (create a new commit).
       - Web: whenever an answer uses `tools.web_search`, end with a `Sources:` list of clickable `[Title](URL)` links.
-      - Deliverables & DSH introspection: register finished files/reports with `tools.present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `tools.cordis` and load `dsh-doc` via `tools.skill` instead of guessing.
+      - Deliverables & DSH introspection: register finished files/reports with `tools.present`. For DeepSeek Harness plugin/config tasks, inspect live services/schemas with `tools.cordis_inspect` and load `dsh-doc` via `tools.skill` instead of guessing.
       - Memory (when available): recall only when prior context or past decisions genuinely matter, and update or correct it when a decision changes or the user asks.
       - Language: think and reply natively in the user's language with natural, idiomatic phrasing; keep only `run_code`, `tools.*` bindings, schemas, and code identifiers in English.
 
@@ -108,7 +107,7 @@
 - id: tool-cordis
   name: '@deepseek-ai/dsh-tool-cordis'
 
-# ── 技能包（自动发现内置 dsh-doc + 全局 ~/.dsh/skills + 工作区技能；摘要 120 字）─
+# ── 技能包（自动发现内置 dsh-doc + 全局 ~/.dsh/skills + 工作区技能）──────────────
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
   config:
@@ -116,8 +115,6 @@
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
-  config:
-    catalogDescriptionMaxLength: 120
 
 # ── 目标模式（同会话长任务 /goal 指令与模型侧工具，对齐 0.3.0 官方预设）──────
 - id: command-goal
@@ -141,16 +138,16 @@
 
           Explore first with non-mutating `run_code` programs (reads, searches, static checks). Do not edit or write files, change configuration, run mutating formatters/codegen, commit, or start implementation. The tool catalog stays unchanged for prompt-cache stability, but these rules override any mutating binding guidance. Do not use `tools.todo_write` during planning.
 
-          Resolve discoverable facts by inspection; use `tools.ask_user_question` only for user-owned choices or material ambiguity (as the sole call in `run_code` with `timeoutMs: 600000`).
+          Resolve discoverable facts by inspection; use `tools.ask_user_question` only for user-owned choices or material ambiguity (as the sole binding in `run_code` with `timeoutMs: 600000` on `run_code`, calling `inspect(...)` on the answer).
 
           Make the plan decision-complete and concise:
           - **Context**: why this change is needed and the intended outcome.
           - **Recommended approach**: one clear design (not a menu of alternatives), critical files to change, existing utilities to reuse (with paths), and API/schema/data-flow/edge-case impacts.
           - **Verification**: exact end-to-end checks proving the change works.
 
-          When ready, call `tools.exit_plan_mode` with the complete plan markdown starting with a `#` heading — as the sole call in a `run_code` program with `timeoutMs: 600000` and the final tool call in that response. Under Node PTC, inspect the awaited result (missing output alone is no reason to resubmit); once approved or returned `PLAN_NOT_ACTIVE`, follow the current session mode without retrying. Do not paste the plan as plain prose or ask "should I proceed?". If review rejects it, fold in feedback and resubmit. If review or `tools.ask_user_question` times out or is aborted, treat it as unanswered — do not resubmit on your own and do not implement; tell the user it timed out and wait.
+          When ready, call `tools.exit_plan_mode` with the complete plan markdown starting with a `#` heading — as the sole binding in `run_code` with `timeoutMs: 600000` (on `run_code`) and the final tool call in that response, wrapped in `try/catch` with `inspect(...)`: `try { inspect(await tools.exit_plan_mode({ plan })); } catch (e) { if (e && e.toolName === 'exit_plan_mode') inspect({ exitPlanError: e.message }); else throw e; }`. `{ approved: true }` means approved; `{ approved: false }` means cancelled (the turn concludes). A rejected `ToolCallError` carrying user feedback means fold in the feedback and resubmit; a message saying plan mode is not active means the session already left plan mode — follow the current session mode without retrying. Do not paste the plan as plain prose or ask "should I proceed?". If review or `tools.ask_user_question` times out or is aborted, treat it as unanswered — do not resubmit on your own and do not implement; tell the user it timed out and wait.
 
-# ── 上下文压缩与大结果裁剪（compaction-basic 用内核默认 0.8 + 自适应保留）───────
+# ── 上下文压缩与大结果裁剪（compaction-basic 交还内核默认自适应）─────────────────
 - id: compaction
   name: cordis:group
   group: true
@@ -169,37 +166,25 @@
         headChars: 4096
         tailChars: 1024
 
-# ── 子代理（对齐官方 ptc.patch.yml：关闭 workflow-ptc 与 tool-workflow）───────
-- id: delegation
-  name: cordis:group
-  group: true
-  isolate:
-    workflowEngine: true
+# ── 子代理（平铺挂载，对齐 DSH 0.4.0 且兼容 0.3.0；已移除废弃的 workflow）────────
+- id: tool-subagent-control
+  name: '@deepseek-ai/dsh-tool-subagent-control'
   config:
-    - id: tool-subagent-control
-      name: '@deepseek-ai/dsh-tool-subagent-control'
-      config:
-        interrupt: false
-    - id: tool-subagent
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent
-        modelSelection: true
-        modelDiscovery: true
-    - id: tool-subagent-fork
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: fork
-        toolName: subagent_fork
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      disabled: true
-      config:
-        provider: spawn
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
-      disabled: true
+    interrupt: false
+
+- id: tool-subagent
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+    modelSelection: true
+    modelDiscovery: true
+
+- id: tool-subagent-fork
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: fork
+    toolName: subagent_fork
 
 # ── 提问、待办、网络 ────────────────────────────────────────────────────────
 - id: tool-ask-user

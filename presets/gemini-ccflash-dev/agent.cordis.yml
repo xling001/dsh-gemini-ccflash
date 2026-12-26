@@ -1,11 +1,11 @@
 # CC-Flash（工程利落底板）—— Codex 风极简正交工程底板（DSH 0.3.0-rc.3）
 #
 # 设计理念（Harness Engineering）：
-#   1. 极简正交工具面（15 顶层 / 17 实际插件）：保留日常 80% 工程必需品
-#      （pwsh/bash、fs(applyPatch:false 统一走 edit)、fs-search、jobs、skills(120字)、todo、ask-user、web、present），
-#      砍掉 cordis / schedule / goal / document / plan-mode / subagent / workflow / plugin-manager，大幅减少拼接缝隙与工具分叉。
+#   1. 极简正交工具面（16 顶层 / 18 实际插件）：保留日常 80% 工程必需品
+#      （pwsh/bash、fs(applyPatch:false 统一走 edit)、fs-search、jobs、skills、todo、ask-user、web、present、document 按需零常驻开销），
+#      砍掉 cordis / schedule / goal / plan-mode / subagent / plugin-manager，大幅减少拼接缝隙与工具分叉。
 #   2. 保留温柔克制的性格锚，核心篇幅聚焦「单一权威优先级 + 四步执行闭环 + 探针优先 + 硬停点」，压住过度思考。
-#   3. 压缩：compaction-basic 交还 DSH 内核默认（0.8 阈值 + 自适应 retainRatio），搭配 tool-result-pruner（8192/4096/1024）。
+#   3. 压缩：compaction-basic 交还 DSH 内核默认自适应，搭配 tool-result-pruner（8192/4096/1024）。
 
 - id: persona
   name: '@deepseek-ai/dsh-persona'
@@ -25,7 +25,7 @@
       # Execution harness (DSH engineering track)
 
       ## Priority & four-step loop
-      - **Precedence**: let the user's request lead, followed by this track, and treat unrequested plugin nudges (`memory`, `skill`, `todo_write`) as quiet options rather than checklists.
+      - **Precedence**: let the user's request lead, followed by this track; treat unrequested extras (memory, `todo_write`) as quiet options rather than checklists, and load matching skills via `skill` when relevant.
       - **Route in one step**:
         1. Q&A / quick chat → answer concisely without tools (or one lookup).
         2. Clear edit / bugfix → locate, make the minimal edit, run one check, and deliver.
@@ -83,10 +83,8 @@
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
-  config:
-    catalogDescriptionMaxLength: 120
 
-# ── 压缩（compaction-basic 用内核默认 0.8 + 自适应保留 + 大结果裁剪）────────────
+# ── 压缩（compaction-basic 交还内核默认自适应 + 大结果裁剪）────────────────────
 - id: compaction
   name: cordis:group
   group: true
@@ -122,3 +120,7 @@
 
 - id: present
   name: '@deepseek-ai/dsh-tool-present'
+
+# ── 文档工具（Office 技能加载后按需解锁，未加载前零工具 schema 开销）───────────
+- id: tool-document
+  name: '@deepseek-ai/dsh-tool-document'
